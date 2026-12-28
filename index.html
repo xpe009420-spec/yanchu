@@ -128,16 +128,6 @@
   .pickup b{ color:var(--accent); font-weight:600; }
 
   h2{ font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.28em; margin:0 0 12px; }
-  .roster{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-  .roster li{
-    display:flex; align-items:center; gap:10px;
-    font-size:14px; padding:9px 12px; border-radius:10px;
-    background:rgba(7,18,28,.45); border:1px solid rgba(94,234,212,.08);
-  }
-  .roster .idx{ color:var(--accent); font-variant-numeric:tabular-nums; width:22px; flex:none; font-size:12px; }
-  .roster .nm{ flex:1; }
-  .roster .sid{ color:var(--muted); font-size:12px; letter-spacing:.04em; }
-  .empty{ color:var(--muted); font-size:13px; justify-content:center; }
 
   .soldout{ text-align:center; font-size:15px; color:var(--muted); padding:6px 0 2px; }
   footer{ margin-top:20px; text-align:center; font-size:11px; color:#4b5f72; letter-spacing:.08em; }
@@ -170,11 +160,6 @@
 
   <section class="card" id="ticketBox"></section>
 
-  <section class="card">
-    <h2>已抢名单</h2>
-    <ul class="roster" id="roster"></ul>
-  </section>
-
   <footer>中国矿业大学 2027 新年音乐会</footer>
 </main>
 <script>
@@ -202,7 +187,7 @@ async function api(path, opts = {}) {
   return data;
 }
 
-let rows = [];
+let left = TOTAL;
 let soldOut = false;
 
 function savedTicket() {
@@ -254,9 +239,13 @@ function showMsg(text, type) {
 
 async function load() {
   try {
-    const data = await api('/rest/v1/tickets?select=id,name,student_id,created_at&order=created_at.asc');
-    rows = Array.isArray(data) ? data : [];
-    soldOut = rows.length >= TOTAL;
+    const r = await api('/rest/v1/rpc/ticket_status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    left = (r && typeof r.left === 'number') ? r.left : TOTAL;
+    soldOut = left <= 0;
     render();
   } catch (e) {
     console.error(e);
@@ -264,30 +253,13 @@ async function load() {
 }
 
 function render() {
-  const n = rows.length;
-  const left = Math.max(0, TOTAL - n);
   $('#left').textContent = left;
-  $('#bar').style.width = Math.min(100, n / TOTAL * 100) + '%';
+  $('#bar').style.width = Math.min(100, (TOTAL - left) / TOTAL * 100) + '%';
 
-  const roster = $('#roster');
-  if (n === 0) {
-    roster.innerHTML = '<li class="empty">还没有人抢票</li>';
-  } else {
-    roster.innerHTML = rows.map((r, i) =>
-      `<li>
-         <span class="idx">${String(i + 1).padStart(2, '0')}</span>
-         <span class="nm">${esc(r.name)}</span>
-         <span class="sid">${esc(maskSid(r.student_id))}</span>
-       </li>`).join('');
-  }
-
-  const my = savedTicket();
+  if (savedTicket()) return;
   const box = $('#ticketBox');
   const hasForm = !!$('#form');
-  const showsSold = box.querySelector('.soldout');
-  if (my || soldOut || !hasForm || showsSold) { /* rebuild when state changed */ }
-
-  if (my) return;
+  const showsSold = !!box.querySelector('.soldout');
   if (soldOut && hasForm) { renderTicketBox(); return; }
   if (!soldOut && showsSold) { renderTicketBox(); return; }
   if (!hasForm && !showsSold) renderTicketBox();

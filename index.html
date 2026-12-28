@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07121c">
+<title>中国矿业大学 2027 新年音乐会 · 抢票</title>
+<style>
+  :root{
+    --bg:#07121c;
+    --panel:rgba(11,26,39,.78);
+    --line:rgba(94,234,212,.16);
+    --text:#e2e8f0;
+    --muted:#7f93a6;
+    --accent:#5eead4;
+    --accent2:#7dd3fc;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 48px;
+    overflow-x:hidden;
+  }
+  .aurora{
+    position:fixed;
+    inset:-20%;
+    background:
+      radial-gradient(600px 420px at 18% 8%, rgba(45,212,191,.16), transparent 65%),
+      radial-gradient(640px 480px at 88% 88%, rgba(56,139,253,.15), transparent 65%),
+      radial-gradient(520px 420px at 70% 18%, rgba(59,234,212,.08), transparent 65%);
+    animation:drift 22s ease-in-out infinite alternate;
+    pointer-events:none;
+    z-index:0;
+  }
+  @keyframes drift{ to{ transform:translate3d(3%, -3%, 0) scale(1.06); } }
+  @media (prefers-reduced-motion: reduce){ .aurora{ animation:none; } }
+
+  main{ position:relative; z-index:1; width:100%; max-width:440px; }
+
+  .eyebrow{
+    font-size:12px; letter-spacing:.34em; color:var(--accent);
+    text-transform:uppercase; margin-bottom:14px; opacity:.85;
+  }
+  h1{
+    font-size:34px; line-height:1.15; margin:0 0 6px;
+    letter-spacing:.06em; font-weight:600;
+    background:linear-gradient(100deg,#e6fffb 10%, #5eead4 55%, #7dd3fc 95%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{ color:var(--muted); font-size:14px; letter-spacing:.04em; }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px;
+    margin-top:22px;
+    backdrop-filter:blur(8px);
+  }
+
+  .info div{
+    display:flex; gap:12px; padding:9px 0;
+    border-bottom:1px dashed rgba(94,234,212,.10); font-size:14px;
+  }
+  .info div:last-child{ border-bottom:none; }
+  .info .k{ width:44px; color:var(--muted); flex:none; letter-spacing:.1em; }
+
+  .seats{ text-align:center; padding:8px 0 2px; }
+  .seats .num{
+    font-size:56px; font-weight:700; line-height:1;
+    background:linear-gradient(180deg,#ecfeff,#5eead4);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .seats .num small{
+    font-size:16px; color:var(--muted);
+    -webkit-text-fill-color:var(--muted);
+  }
+  .seats .label{ font-size:12px; color:var(--muted); letter-spacing:.28em; margin-top:6px; }
+  .bar{ height:4px; border-radius:99px; background:rgba(94,234,212,.12); margin-top:14px; overflow:hidden; }
+  .bar i{
+    display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,#5eead4,#7dd3fc); transition:width .5s ease;
+  }
+
+  form{ display:grid; gap:12px; }
+  label{ font-size:12px; color:var(--muted); letter-spacing:.16em; }
+  input{
+    width:100%; padding:13px 14px; border-radius:12px;
+    background:rgba(7,18,28,.7);
+    border:1px solid rgba(94,234,212,.18);
+    color:var(--text); font-size:16px; outline:none;
+  }
+  input:focus{ border-color:rgba(94,234,212,.55); box-shadow:0 0 0 3px rgba(94,234,212,.08); }
+  button{
+    width:100%; padding:14px; border:none; border-radius:12px; cursor:pointer;
+    font-size:16px; font-weight:600; letter-spacing:.2em;
+    background:linear-gradient(95deg,#2dd4bf,#38bdf8);
+    color:#04121a;
+    transition:filter .15s ease, opacity .15s ease;
+  }
+  button:hover{ filter:brightness(1.06); }
+  button:disabled{ opacity:.35; cursor:not-allowed; filter:none; }
+
+  .msg{ font-size:13px; min-height:20px; margin:0; }
+  .msg.err{ color:#fca5a5; }
+  .msg.ok{ color:var(--accent); }
+
+  .success{ text-align:center; padding:6px 0 2px; }
+  .success .tick{ font-size:13px; letter-spacing:.3em; color:var(--accent); }
+  .success .no{
+    font-size:48px; font-weight:700; margin:8px 0 2px;
+    background:linear-gradient(180deg,#ecfeff,#5eead4);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .success .desc{ color:var(--muted); font-size:13px; }
+  .pickup{
+    margin-top:16px; padding-top:14px;
+    border-top:1px dashed rgba(94,234,212,.18);
+    font-size:13px; color:var(--muted); line-height:1.9;
+  }
+  .pickup b{ color:var(--accent); font-weight:600; }
+
+  h2{ font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.28em; margin:0 0 12px; }
+  .roster{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .roster li{
+    display:flex; align-items:center; gap:10px;
+    font-size:14px; padding:9px 12px; border-radius:10px;
+    background:rgba(7,18,28,.45); border:1px solid rgba(94,234,212,.08);
+  }
+  .roster .idx{ color:var(--accent); font-variant-numeric:tabular-nums; width:22px; flex:none; font-size:12px; }
+  .roster .nm{ flex:1; }
+  .roster .sid{ color:var(--muted); font-size:12px; letter-spacing:.04em; }
+  .empty{ color:var(--muted); font-size:13px; justify-content:center; }
+
+  .soldout{ text-align:center; font-size:15px; color:var(--muted); padding:6px 0 2px; }
+  footer{ margin-top:20px; text-align:center; font-size:11px; color:#4b5f72; letter-spacing:.08em; }
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<main>
+  <div class="eyebrow">2027 NEW YEAR CONCERT</div>
+  <h1>美美与共</h1>
+  <div class="sub">中国矿业大学 2027 新年音乐会</div>
+
+  <section class="card">
+    <div class="info">
+      <div><span class="k">时间</span><span>2026 年 12 月 28 日（周一）19:00</span></div>
+      <div><span class="k">地点</span><span>中国矿业大学南湖校区 · 明德礼堂</span></div>
+      <div><span class="k">演出</span><span>白俄罗斯国立音乐学院歌剧团交响乐团</span></div>
+      <div><span class="k">主办</span><span>中国矿业大学 · 中国银行徐州分行</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="seats">
+      <div class="num"><span id="left">--</span><small> / 20</small></div>
+      <div class="label">剩余名额</div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </section>
+
+  <section class="card" id="ticketBox"></section>
+
+  <section class="card">
+    <h2>已抢名单</h2>
+    <ul class="roster" id="roster"></ul>
+  </section>
+
+  <footer>中国矿业大学 2027 新年音乐会</footer>
+</main>
+<script>
+const SB_URL = 'https://hhblhxuzooqaynzirsty.supabase.co';
+const SB_KEY = 'sb_publishable_xcTHB_0dHg0OJmDCTJi-hA_bdBmU8fn';
+const TOTAL = 20;
+const STORE_KEY = 'newyear2027_ticket';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const maskSid = s => {
+  s = String(s || '');
+  return s.length <= 4 ? s : '••••' + s.slice(-4);
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch(SB_URL + path, {
+    ...opts,
+    headers: { apikey: SB_KEY, ...(opts.headers || {}) }
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+  return data;
+}
+
+let rows = [];
+let soldOut = false;
+
+function savedTicket() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }
+  catch { return null; }
+}
+
+function renderTicketBox() {
+  const box = $('#ticketBox');
+  const my = savedTicket();
+
+  if (my) {
+    const no = String(my.no || '').padStart(2, '0');
+    box.innerHTML = `<div class="success">
+      <div class="tick">抢 票 成 功</div>
+      <div class="no">第 ${esc(no)} 位</div>
+      <div class="desc">${esc(my.name)} · 学号 ${esc(maskSid(my.sid))}</div>
+      <div class="pickup">
+        <div><b>14:30</b> 后在 <b>杏三柜台</b> 处领取</div>
+        <div>没拿到票联系 QQ：<b>3489125209</b></div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if (soldOut) {
+    box.innerHTML = `<div class="soldout">20 张票已抢完，感谢关注</div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <form id="form">
+      <label for="name">姓名</label>
+      <input id="name" autocomplete="name" placeholder="请输入姓名" maxlength="20">
+      <label for="sid">学号</label>
+      <input id="sid" inputmode="numeric" autocomplete="off" placeholder="请输入学号" maxlength="20">
+      <button id="submitBtn" type="submit">立 即 抢 票</button>
+      <p class="msg" id="msg"></p>
+    </form>`;
+  $('#form').addEventListener('submit', onSubmit);
+}
+
+function showMsg(text, type) {
+  const el = $('#msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (type ? ' ' + type : '');
+}
+
+async function load() {
+  try {
+    const data = await api('/rest/v1/tickets?select=id,name,student_id,created_at&order=created_at.asc');
+    rows = Array.isArray(data) ? data : [];
+    soldOut = rows.length >= TOTAL;
+    render();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function render() {
+  const n = rows.length;
+  const left = Math.max(0, TOTAL - n);
+  $('#left').textContent = left;
+  $('#bar').style.width = Math.min(100, n / TOTAL * 100) + '%';
+
+  const roster = $('#roster');
+  if (n === 0) {
+    roster.innerHTML = '<li class="empty">还没有人抢票</li>';
+  } else {
+    roster.innerHTML = rows.map((r, i) =>
+      `<li>
+         <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+         <span class="nm">${esc(r.name)}</span>
+         <span class="sid">${esc(maskSid(r.student_id))}</span>
+       </li>`).join('');
+  }
+
+  const my = savedTicket();
+  const box = $('#ticketBox');
+  const hasForm = !!$('#form');
+  const showsSold = box.querySelector('.soldout');
+  if (my || soldOut || !hasForm || showsSold) { /* rebuild when state changed */ }
+
+  if (my) return;
+  if (soldOut && hasForm) { renderTicketBox(); return; }
+  if (!soldOut && showsSold) { renderTicketBox(); return; }
+  if (!hasForm && !showsSold) renderTicketBox();
+}
+
+async function onSubmit(e) {
+  e.preventDefault();
+  const nameEl = $('#name');
+  const sidEl = $('#sid');
+  const btn = $('#submitBtn');
+  const name = nameEl.value.trim();
+  const sid = sidEl.value.trim();
+
+  if (!name) { showMsg('请填写姓名', 'err'); nameEl.focus(); return; }
+  if (!sid) { showMsg('请填写学号', 'err'); sidEl.focus(); return; }
+
+  btn.disabled = true;
+  showMsg('正在抢票…', '');
+
+  try {
+    const r = await api('/rest/v1/rpc/claim_ticket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_name: name, p_student_id: sid })
+    });
+
+    if (r && r.ok) {
+      const no = TOTAL - (r.left != null ? r.left : 0);
+      localStorage.setItem(STORE_KEY, JSON.stringify({ name, sid, no }));
+      renderTicketBox();
+      load();
+    } else if (r && r.reason === 'sold_out') {
+      showMsg('票已抢完', 'err');
+      soldOut = true;
+      load();
+    } else if (r && r.reason === 'already') {
+      showMsg('该学号已经抢过票了', 'err');
+    } else {
+      showMsg('出了点问题，请稍后再试', 'err');
+    }
+  } catch (err) {
+    console.error(err);
+    showMsg('网络或服务出错，请稍后再试', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+renderTicketBox();
+load();
+setInterval(load, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

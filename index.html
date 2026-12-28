@@ -126,6 +126,13 @@
     font-size:13px; color:var(--muted); line-height:1.9;
   }
   .pickup b{ color:var(--accent); font-weight:600; }
+  .cancel{
+    margin-top:14px; width:100%; padding:11px; border-radius:12px;
+    border:1px solid rgba(248,113,113,.35);
+    background:transparent; color:#fca5a5;
+    font-size:13px; font-weight:500; letter-spacing:.08em;
+  }
+  .cancel:hover{ filter:none; background:rgba(248,113,113,.08); }
 
   h2{ font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.28em; margin:0 0 12px; }
 
@@ -209,7 +216,10 @@ function renderTicketBox() {
         <div><b>14:30</b> 后在 <b>杏三柜台</b> 处领取</div>
         <div>没拿到票联系 QQ：<b>3489125209</b></div>
       </div>
+      <button type="button" class="cancel" id="cancelBtn">不要了，退票</button>
     </div>`;
+    const cb = document.getElementById('cancelBtn');
+    if (cb) cb.addEventListener('click', onCancel);
     return;
   }
 
@@ -263,6 +273,33 @@ function render() {
   if (soldOut && hasForm) { renderTicketBox(); return; }
   if (!soldOut && showsSold) { renderTicketBox(); return; }
   if (!hasForm && !showsSold) renderTicketBox();
+}
+
+async function onCancel() {
+  const my = savedTicket();
+  if (!my) return;
+  if (!confirm('确定退票吗？退掉后名额会重新放出。')) return;
+
+  try {
+    const r = await api('/rest/v1/rpc/cancel_ticket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_student_id: my.sid, p_name: my.name })
+    });
+    if (r && r.ok) {
+      localStorage.removeItem(STORE_KEY);
+      renderTicketBox();
+      load();
+    } else {
+      alert('没有找到这张票，可能已经退掉了');
+      localStorage.removeItem(STORE_KEY);
+      renderTicketBox();
+      load();
+    }
+  } catch (e) {
+    console.error(e);
+    alert('退票失败，请稍后再试');
+  }
 }
 
 async function onSubmit(e) {
